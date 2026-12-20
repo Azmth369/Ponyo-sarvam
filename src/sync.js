@@ -19,7 +19,7 @@ async function api(path) {
   let last;
   for (let i=1;i<=4;i++) {
     try {
-      const r = await fetch('https://api.clashofclans.com/v1'+path,{headers:{Authorization:'Bearer '+process.env.COC_API_TOKEN,Accept:'application/json'},signal:AbortSignal.timeout(20000)});
+      const r = await fetch('https://cocproxy.royaleapi.dev/v1'+path,{headers:{Authorization:'Bearer '+process.env.COC_API_TOKEN,Accept:'application/json'},signal:AbortSignal.timeout(20000)});
       if (r.ok) return r.json();
       const e = new Error('CoC API '+r.status+' '+path+' '+(await r.text()).slice(0,400)); e.status=r.status;
       if (![429,500,502,503,504].includes(r.status)) throw e;
