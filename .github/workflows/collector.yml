@@ -27,6 +27,7 @@ jobs:
       - name: Clone repository and run collector
         env:
           COC_API_TOKEN: ${{ secrets.COC_API_TOKEN }}
+          COC_CLAN_TAG: '#2C89UQJ8P'
           SUPABASE_URL: 'https://yizabrpnlhvrndikymhh.supabase.co'
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           EVENT_NAME: ${{ github.event_name }}
