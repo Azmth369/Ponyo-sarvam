@@ -54,7 +54,7 @@ async function log(job,status,start,rows,errorText=null) {
 }
 async function run(name,fn) {
   const start=new Date();
-  try { const result=await fn(); await log(name,'success',start,result); console.log(JSON.stringify({job:name,status:'success',result})); return result; }
+  try { const result=await fn(); const partial=!!(result && result.profileFailures>0); const summary=result && typeof result==='object' ? Object.fromEntries(Object.entries(result).filter(([k])=>k!=='roster')) : result; await log(name,partial?'partial':'success',start,summary); console.log(JSON.stringify({job:name,status:partial?'partial':'success',result:summary})); return result; }
   catch(e) { await log(name,'error',start,null,e.message); console.error(name,e); throw e; }
 }
 function member(m,ct) {
@@ -225,7 +225,7 @@ async function audit() {
     ['profiles_present',counts.coc_player>0,'Player profiles: '+counts.coc_player],
     ['war_table_wired',true,'War rows: '+counts.coc_war+' (zero is valid outside war history availability)'],
     ['capital_table_wired',true,'Capital raid rows: '+counts.coc_capital_raid+' (API history may be empty)'],
-    ['recent_jobs_healthy',!(recent.data||[]).some(x=>x.status==='error'),'Recent failed jobs: '+(recent.data||[]).filter(x=>x.status==='error').length]
+    ['recent_jobs_healthy',!(recent.data||[]).some(x=>x.status!=='success'),'Recent non-success jobs: '+(recent.data||[]).filter(x=>x.status!=='success').length]
   ].map(([code,ok,detail])=>({code,status:ok?'pass':'warning',detail,checked_at:new Date().toISOString(),details:{counts}}));
   const {error}=await db.from('coc_data_quality_check').insert(checks);if(error)throw error;
   return {counts,checks};
