@@ -93,10 +93,11 @@ function warData(w,source,warTag=null,season=null,round=null) {
   for(const [side,list] of [['clan',ownMembers],['opponent',oppMembers]]) {
     for(const m of list) {
       const ma=arr(m.attacks);
+      const incoming=other.flatMap(enemy=>arr(enemy.attacks).filter(a=>a.defenderTag===m.tag));
       members.push({war_id:id,side,player_tag:m.tag,name:m.name,town_hall_level:num(m.townhallLevel||m.townHallLevel),
         map_position:num(m.mapPosition),attacks_used:ma.length,stars_scored:ma.reduce((s,a)=>s+(num(a.stars)||0),0),
-        destruction_caused:ma.reduce((s,a)=>s+(num(a.destructionPercentage)||0),0),opponent_attacks:0,
-        best_opponent_attack:ma.slice().sort((a,b)=>(num(b.destructionPercentage)||0)-(num(a.destructionPercentage)||0))[0]||null,raw:m});
+        destruction_caused:ma.reduce((s,a)=>s+(num(a.destructionPercentage)||0),0),opponent_attacks:incoming.length,
+        best_opponent_attack:incoming.slice().sort((a,b)=>(num(b.destructionPercentage)||0)-(num(a.destructionPercentage)||0))[0]||null,raw:m});
       ma.forEach((a,i)=>{
         const d=[...ownMembers,...oppMembers].find(x=>x.tag===a.defenderTag);
         attacks.push({war_id:id,side,attacker_tag:m.tag,attack_seq:num(a.order)||i+1,attacker_name:m.name,attacker_position:num(m.mapPosition),
@@ -206,7 +207,7 @@ async function syncCapital() {
     for(const entry of arr(raid.attackLog)) for(const d of arr(entry.districts)) {
       defs.push({raid_id:id,defense_seq:++seq,defender_tag:entry.defender&&entry.defender.tag||'unknown',
         defender_name:(entry.defender&&entry.defender.name||'Unknown')+' / '+(d.name||'Unknown'),
-        destruction_percentage:null,attacks:arr(d.attacks).length,raw:{defender:entry.defender||{},district:d}});
+        destruction_percentage:num(d.destructionPercent),attacks:arr(d.attacks).length,raw:{defender:entry.defender||{},district:d}});
     }
     await write('coc_capital_raid_defense',defs,'raid_id,defense_seq');districts+=defs.length;seasons++;
   }
