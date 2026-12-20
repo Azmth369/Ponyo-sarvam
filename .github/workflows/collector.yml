@@ -21,13 +21,27 @@ permissions:
   contents: read
 
 jobs:
-  trigger:
+  collect:
     runs-on: ubuntu-latest
     steps:
-      - name: Trigger collector or audit
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run collector or audit
         env:
-          BASE_URL: ${{ secrets.PONYO_SERVICE_URL }}
-          TOKEN: ${{ secrets.PONYO_TRIGGER_TOKEN }}
+          COC_API_TOKEN: ${{ secrets.COC_API_TOKEN }}
+          COC_CLAN_TAG: '#2C89UQJ8P'
+          SUPABASE_URL: 'https://yizabrpnlhvrndikymhh.supabase.co'
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           EVENT_NAME: ${{ github.event_name }}
           SCHEDULE: ${{ github.event.schedule }}
           MANUAL_JOB: ${{ inputs.job }}
@@ -40,11 +54,12 @@ jobs:
           else
             JOB="sync"
           fi
-          if [ -z "${BASE_URL:-}" ] || [ -z "${TOKEN:-}" ]; then
-            echo "PONYO_SERVICE_URL and PONYO_TRIGGER_TOKEN must be configured as GitHub Actions secrets."
+          if [ -z "${COC_API_TOKEN:-}" ] || [ -z "${SUPABASE_SERVICE_ROLE_KEY:-}" ]; then
+            echo "COC_API_TOKEN and SUPABASE_SERVICE_ROLE_KEY must be configured as GitHub Repository secrets."
             exit 1
           fi
-          curl --fail --show-error --silent --max-time 30 \
-            -X POST "${BASE_URL%/}/run-${JOB}" \
-            -H "Authorization: Bearer ${TOKEN}" \
-            -H "Content-Type: application/json"
+          if [ "${JOB}" = "audit" ]; then
+            npm run audit
+          else
+            npm run sync
+          fi
