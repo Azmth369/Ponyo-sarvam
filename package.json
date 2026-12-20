@@ -1,0 +1,17 @@
+{
+  "name": "ponyo-sarvam",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Clash of Clans data collector and integrity monitor for Supabase",
+  "scripts": {
+    "sync": "node src/sync.js",
+    "audit": "node src/sync.js --audit",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=22" },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.57.0",
+    "dotenv": "^17.2.2"
+  }
+}
