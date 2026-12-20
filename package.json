@@ -5,6 +5,7 @@
   "type": "module",
   "description": "Clash of Clans data collector and integrity monitor for Supabase",
   "scripts": {
+    "start": "node server.js",
     "sync": "node src/sync.js",
     "audit": "node src/sync.js --audit",
     "test": "node --test"
