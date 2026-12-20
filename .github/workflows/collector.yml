@@ -1,0 +1,50 @@
+name: Ponyo-sarvam collector
+
+on:
+  schedule:
+    # Every 6 hours (UTC)
+    - cron: '7 */6 * * *'
+    # Daily audit at 18:20 UTC (23:50 IST)
+    - cron: '20 18 * * *'
+  workflow_dispatch:
+    inputs:
+      job:
+        description: Job to run
+        required: true
+        default: sync
+        type: choice
+        options:
+          - sync
+          - audit
+
+permissions:
+  contents: read
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger collector or audit
+        env:
+          BASE_URL: ${{ secrets.PONYO_SERVICE_URL }}
+          TOKEN: ${{ secrets.PONYO_TRIGGER_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
+          MANUAL_JOB: ${{ inputs.job }}
+        run: |
+          set -euo pipefail
+          if [ "${EVENT_NAME}" = "workflow_dispatch" ]; then
+            JOB="${MANUAL_JOB}"
+          elif [ "${SCHEDULE}" = "20 18 * * *" ]; then
+            JOB="audit"
+          else
+            JOB="sync"
+          fi
+          if [ -z "${BASE_URL:-}" ] || [ -z "${TOKEN:-}" ]; then
+            echo "PONYO_SERVICE_URL and PONYO_TRIGGER_TOKEN must be configured as GitHub Actions secrets."
+            exit 1
+          fi
+          curl --fail --show-error --silent --max-time 30 \
+            -X POST "${BASE_URL%/}/run-${JOB}" \
+            -H "Authorization: Bearer ${TOKEN}" \
+            -H "Content-Type: application/json"
