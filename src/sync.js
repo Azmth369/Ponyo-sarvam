@@ -93,6 +93,7 @@ function warData(w,source,warTag=null,season=null,round=null) {
   for(const [side,list] of [['clan',ownMembers],['opponent',oppMembers]]) {
     for(const m of list) {
       const ma=arr(m.attacks);
+      const other=side==='clan'?oppMembers:ownMembers;
       const incoming=other.flatMap(enemy=>arr(enemy.attacks).filter(a=>a.defenderTag===m.tag));
       members.push({war_id:id,side,player_tag:m.tag,name:m.name,town_hall_level:num(m.townhallLevel||m.townHallLevel),
         map_position:num(m.mapPosition),attacks_used:ma.length,stars_scored:ma.reduce((s,a)=>s+(num(a.stars)||0),0),
